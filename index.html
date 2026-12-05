@@ -128,7 +128,7 @@
     .card-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
     .card:hover .card-thumb img { transform: scale(1.04); }
     .card-title { margin-top: 14px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
-    .card-meta { margin-top: 4px; font-size: 14px; color: var(--muted); }
+    .card-meta { margin-top: 4px; font-size: 14px; line-height: 1.6; min-height: 1.6em; color: var(--muted); }
     .empty { grid-column: 1 / -1; padding: 64px 0; text-align: center; color: var(--muted); }
 
     /* SAMPLES */
@@ -405,7 +405,6 @@
         const meta = b.querySelector('.card-meta');
         if (w.note) meta.textContent = w.cat + ' · ' + w.note;
         else if (!w.title.includes(w.cat)) meta.textContent = w.cat;
-        else meta.remove();
         const img = b.querySelector('img');
         if (!w.file) img.addEventListener('error', () => { img.src = 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg'; }, { once: true });
         b.addEventListener('click', () => {
