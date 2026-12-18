@@ -329,7 +329,7 @@
       { id: '4yHcny9qZHs', title: '붉은 비단 紅羅', cat: '단편영화', note: '티저' },
       { id: '3Zkc4Qc8XKI', title: 'ROSA', cat: '단편영화', note: '티저' },
       { id: '30BD3ifOg-M', title: '나의 시월', cat: '단편영화', note: '촬영 · 편집 · 미술', link: true },
-      { id: 'OWAYGi6Kcm4', title: '광고', cat: '광고' },
+      { id: 'OWAYGi6Kcm4', title: '광고', cat: '광고', note: '캐리어에어컨', thumb: 'w-ad-carrier.jpg' },
       { id: '7LpAjzyE2kc', title: '광고', cat: '광고' },
       { id: '0zZsaHUb3Fc', title: '광고', cat: '광고' },
       { file: 'w-ad-hetbahn', title: '광고', cat: '광고' },
@@ -398,7 +398,7 @@
       list.forEach(w => {
         const b = document.createElement('button');
         b.className = 'card';
-        const thumb = w.file ? w.file + '.jpg' : 'https://i.ytimg.com/vi/' + w.id + '/maxresdefault.jpg';
+        const thumb = w.thumb ? w.thumb : w.file ? w.file + '.jpg' : 'https://i.ytimg.com/vi/' + w.id + '/maxresdefault.jpg';
         b.innerHTML =
           '<div class="card-thumb"><img loading="lazy" alt="" src="' + thumb + '"></div>' +
           '<div class="card-title"></div><div class="card-meta"></div>';
@@ -407,7 +407,7 @@
         if (w.note) meta.textContent = w.cat + ' · ' + w.note;
         else if (!w.title.includes(w.cat)) meta.textContent = w.cat;
         const img = b.querySelector('img');
-        if (!w.file) img.addEventListener('error', () => { img.src = 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg'; }, { once: true });
+        if (!w.file && !w.thumb) img.addEventListener('error', () => { img.src = 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg'; }, { once: true });
         b.addEventListener('click', () => {
           if (w.file) openFile(w.file);
           else if (w.link) window.open('https://www.youtube.com/watch?v=' + w.id, '_blank', 'noopener');
