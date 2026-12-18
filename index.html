@@ -146,10 +146,6 @@
     .clip video { display: block; height: 100%; width: auto; }
     .clip-sound { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; background: rgba(17,17,17,.6); color: #fff; font-size: 12px; line-height: 28px; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; }
     .clip:hover .clip-sound, .clip.sound-on .clip-sound { opacity: 1; }
-    @media (hover: hover) {
-      .clip video { filter: brightness(.72) saturate(.55) contrast(1.05); transition: filter .4s ease; }
-      .clip:hover video, .clip.sound-on video { filter: none; }
-    }
 
     /* APPROACH */
     .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 48px); }
