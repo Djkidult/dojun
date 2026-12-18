@@ -127,6 +127,10 @@
     .card-thumb { position: relative; aspect-ratio: 16 / 9; background: var(--thumb); overflow: hidden; }
     .card-thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
     .card:hover .card-thumb img { transform: scale(1.04); }
+    .card-preview { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; pointer-events: none; overflow: hidden; background: #000; }
+    .card-preview.on { opacity: 1; }
+    .card-preview iframe { position: absolute; top: 50%; left: 50%; width: 120%; height: 120%; transform: translate(-50%, -50%); border: 0; pointer-events: none; }
+    .card-preview video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .card-title { margin-top: 14px; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
     .card-meta { margin-top: 4px; font-size: 14px; line-height: 1.6; min-height: 1.6em; color: var(--muted); }
     .empty { grid-column: 1 / -1; padding: 64px 0; text-align: center; color: var(--muted); }
@@ -388,6 +392,7 @@
       btn.addEventListener('click', () => openVideo(REEL_ID));
     }
 
+    const canHover = window.matchMedia('(hover: hover)').matches;
     function render(cat) {
       const list = cat === '전체' ? WORKS : WORKS.filter(w => w.cat === cat);
       grid.innerHTML = '';
@@ -408,6 +413,27 @@
         else if (!w.title.includes(w.cat)) meta.textContent = w.cat;
         const img = b.querySelector('img');
         if (!w.file && !w.thumb) img.addEventListener('error', () => { img.src = 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg'; }, { once: true });
+        if (canHover) {
+          let t, pv;
+          b.addEventListener('mouseenter', () => {
+            t = setTimeout(() => {
+              pv = document.createElement('div');
+              pv.className = 'card-preview';
+              if (w.file) {
+                pv.innerHTML = '<video src="' + w.file + '.mp4" muted autoplay loop playsinline></video>';
+                pv.querySelector('video').addEventListener('playing', () => pv.classList.add('on'), { once: true });
+              } else {
+                pv.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + w.id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + w.id + '&playsinline=1&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1" allow="autoplay; encrypted-media" tabindex="-1"></iframe>';
+                pv.querySelector('iframe').addEventListener('load', () => setTimeout(() => pv && pv.classList.add('on'), 900), { once: true });
+              }
+              b.querySelector('.card-thumb').appendChild(pv);
+            }, 250);
+          });
+          b.addEventListener('mouseleave', () => {
+            clearTimeout(t);
+            if (pv) { pv.remove(); pv = null; }
+          });
+        }
         b.addEventListener('click', () => {
           if (w.file) openFile(w.file);
           else if (w.link) window.open('https://www.youtube.com/watch?v=' + w.id, '_blank', 'noopener');
