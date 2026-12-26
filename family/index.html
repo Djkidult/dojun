@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
+<meta name="v" content="20261226-3">
 <title>가족사진</title>
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#1b1d1f;--sub:#666c72;--line:#e3e5e7;--pick:#0b63ce;--row:calc((100vw - 14px)/3)}
@@ -69,6 +70,14 @@ if(/KAKAOTALK/i.test(ua)){
   const u='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
   $('kakao').hidden=false;$('ext').href=u;location.href=u;
 }
+// 캐시에 남은 이전 화면이면 새 화면으로 한 번 바꾼다. 화면을 고칠 때마다 meta v 값을 올린다.
+async function fresh(){
+  try{
+    const v=document.querySelector('meta[name=v]').content,t=await (await fetch(location.pathname,{cache:'reload'})).text(),n=t.match(/<meta name="v" content="([^"]+)"/)?.[1];
+    if(n&&n!==v&&sessionStorage.getItem('v')!==n){sessionStorage.setItem('v',n);location.reload()}
+  }catch{}
+}
+fresh();addEventListener('hashchange',()=>location.reload());addEventListener('pageshow',e=>{if(e.persisted)fresh()});
 // data.bin = IV(12) + AES-GCM. 열쇠는 주소의 # 뒤에만 있고 서버·저장소에는 없다.
 let D;
 try{
