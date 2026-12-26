@@ -30,6 +30,7 @@ header button{color:var(--pick);font-weight:600;padding:0 8px;white-space:nowrap
 .on .pick::before{background:var(--pick)}.on .pick::after{opacity:1}
 .zoom{position:absolute;right:0;bottom:0;width:44px;height:44px;min-height:0;padding:0;color:#fff}
 .zoom svg{width:30px;height:30px;padding:6px;border-radius:50%;background:#0007}
+.no{position:absolute;left:7px;bottom:7px;padding:0 8px;border-radius:5px;background:#000a;color:#fff;font-size:16px;font-weight:700;line-height:26px;pointer-events:none}
 .only .t:not(.on){display:none}
 #bar{position:fixed;inset:auto 0 0;z-index:3;background:var(--bg);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
 #bar>div{max-width:640px;margin:auto}
@@ -58,7 +59,7 @@ dialog[open]{display:flex;flex-direction:column}
 <p class="hint" id="hint">사진을 불러오는 중입니다.</p>
 <main id="grid"></main>
 <div id="bar"><div><p id="msg" role="status"></p><progress id="prog" max="1" value="0" hidden></progress><button id="go" disabled>다운로드</button><button id="stop" hidden>취소</button></div></div>
-<dialog id="view" aria-label="크게 보기"><div id="strip"></div><div class="vb"><button id="prev" aria-label="이전">이전</button><button id="vpick">선택</button><button id="next" aria-label="다음">다음</button><button id="close">닫기</button></div></dialog>
+<dialog id="view" aria-label="크게 보기"><div id="strip"></div><div class="vb"><button id="prev" aria-label="이전">이전</button><b id="vno"></b><button id="vpick">선택</button><button id="next" aria-label="다음">다음</button><button id="close">닫기</button></div></dialog>
 <dialog id="save" aria-label="원본 저장"><div class="sb"><p id="shint"></p><button id="sclose">닫기</button></div><div id="slist"></div></dialog>
 <script>
 (async()=>{
@@ -91,7 +92,8 @@ const tiles=PHOTOS.map((p,i)=>{
   const b=document.createElement('button');b.className='pick';b.setAttribute('aria-label','사진 '+p.k+' 선택');b.onclick=()=>toggle(i);
   const z=document.createElement('button');z.className='zoom';z.setAttribute('aria-label','사진 '+p.k+' 크게 보기');z.onclick=()=>open(i);
   z.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>';
-  t.append(im,b,z);$('grid').append(t);return t;
+  const no=document.createElement('span');no.className='no';no.textContent=p.k;
+  t.append(im,b,z,no);$('grid').append(t);return t;
 });
 
 let job=null;
@@ -123,7 +125,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // 아이폰: 사파리는 연속 다운로드를 사진첩에 넣지 못하므로 원본을 띄우고 길게 눌러 저장하게 한다.
 function showSave(l){
   $('shint').textContent='사진을 길게 누르고 "사진 앱에 저장"을 고르세요. 원본 '+l.length+'장';
-  $('slist').replaceChildren(...l.flatMap((p,i)=>{const t=document.createElement('p'),im=new Image;t.textContent=(i+1)+' / '+l.length+' · '+mb(p.s);im.loading='lazy';im.alt='사진 '+p.k;im.width=1600;im.height=Math.round(1600/p.r);im.src=url(p,'O');return[t,im]}));
+  $('slist').replaceChildren(...l.flatMap((p,i)=>{const t=document.createElement('p'),im=new Image;t.textContent=p.k+'번 · '+mb(p.s)+' · '+(i+1)+' / '+l.length;im.loading='lazy';im.alt='사진 '+p.k;im.width=1600;im.height=Math.round(1600/p.r);im.src=url(p,'O');return[t,im]}));
   $('save').showModal();$('slist').scrollTop=0;
 }
 $('sclose').onclick=()=>$('save').close();$('save').onclose=()=>$('slist').replaceChildren();
@@ -148,7 +150,7 @@ function open(i){
   strip.replaceChildren(...order.map(n=>{const d=document.createElement('div'),im=new Image;im.loading='lazy';im.alt='사진 '+PHOTOS[n].k;im.src=url(PHOTOS[n],'O');im.width=1600;im.height=Math.round(1600/PHOTOS[n].r);im.style.cssText='width:auto;height:auto;background:center/100% 100% no-repeat url("'+thumb(PHOTOS[n])+'")';d.append(im);return d}));
   $('view').showModal();cur=order.indexOf(i);strip.scrollLeft=cur*strip.clientWidth;mark();
 }
-function mark(){if(!$('view').open)return;const o=sel.has(PHOTOS[order[cur]].k);$('vpick').classList.toggle('on',o);$('vpick').textContent=o?'선택됨':'선택';$('vpick').disabled=!!job;$('prev').disabled=!cur;$('next').disabled=cur===order.length-1}
+function mark(){if(!$('view').open)return;const o=sel.has(PHOTOS[order[cur]].k);$('vno').textContent=PHOTOS[order[cur]].k+'번';$('vpick').classList.toggle('on',o);$('vpick').textContent=o?'선택됨':'선택';$('vpick').disabled=!!job;$('prev').disabled=!cur;$('next').disabled=cur===order.length-1}
 strip.onscroll=()=>{const n=Math.round(strip.scrollLeft/strip.clientWidth);if(n!==cur&&order[n]!=null){cur=n;mark()}};
 const go=d=>strip.scrollTo({left:(cur+d)*strip.clientWidth,behavior:'smooth'});
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('vpick').onclick=()=>toggle(order[cur]);$('close').onclick=()=>$('view').close();
